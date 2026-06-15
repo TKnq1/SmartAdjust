@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScreenLeveler – Monitor perfekt ausrichten</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Screen<span>Leveler</span></h1>
+            <p id="app-subtitle">Richte deinen Monitor perfekt an der Neigung deines Schreibtischs aus.</p>
+        </header>
+
+        <main id="screen-start" class="setup-box">
+            <div class="qr-section">
+                <div class="qr-placeholder">
+                    <div class="qr-code-mock">QR</div>
+                </div>
+                <div class="status-badge">Warte auf Smartphone...</div>
+            </div>
+
+            <div class="instructions-section">
+                <h2>So funktioniert es:</h2>
+                <ol class="steps-list">
+                    <li class="step active">
+                        <span class="step-number">1</span>
+                        <div class="step-text">
+                            <h3>Code scannen</h3>
+                            <p>Scanne den QR-Code mit deinem Handy, um es als Sensor zu verbinden.</p>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <span class="step-number">2</span>
+                        <div class="step-text">
+                            <h3>Tisch messen</h3>
+                            <p>Lege das Handy flach auf den Tisch und klicke unten auf den Button.</p>
+                        </div>
+                    </li>
+                    <li class="step">
+                        <span class="step-number">3</span>
+                        <div class="step-text">
+                            <h3>Monitor ausrichten</h3>
+                            <p>Lege das Handy auf den Monitor und richte ihn aus, bis die Anzeige grün wird.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </main>
+
+        <main id="screen-leveler" class="setup-box hidden">
+            
+            <div class="level-visual-section">
+                <div class="pc-level-outer">
+                    <div class="pc-target-cross"></div>
+                    <div id="pc-bubble" class="pc-bubble"></div>
+                </div>
+                <div class="pc-angle-display">
+                    <span id="pc-angle-x">X: 0.0°</span>
+                    <span id="pc-angle-y">Y: 0.0°</span>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="instruction-card">
+                    <h2 id="current-task-title">Schritt 2: Tisch-Neigung messen</h2>
+                    <p id="current-task-desc">Platziere dein Smartphone jetzt flach und ruhig auf der Tischplatte neben deinem Monitor.</p>
+                </div>
+
+                <button id="save-table-btn" class="pc-btn">Tisch-Neigung speichern</button>
+            </div>
+
+        </main>
+
+        <footer>
+            <p>&copy; 2026 ScreenLeveler | Smart Hardware Alignment</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
+<script src="app.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

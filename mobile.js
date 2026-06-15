@@ -1,4 +1,3 @@
-// Elemente aus dem HTML holen
 const statusText = document.getElementById('status-text');
 const subText = document.getElementById('sub-text');
 const angleXDisplay = document.getElementById('angle-x');
@@ -6,51 +5,51 @@ const angleYDisplay = document.getElementById('angle-y');
 const bubble = document.getElementById('level-bubble');
 const actionBtn = document.getElementById('action-btn');
 
-// Sensor-Aktivierung beim Klick auf den Button
+// Die Raum-ID aus dem Link auslesen (?room=room_1234)
+const urlParams = new URLSearchParams(window.location.search);
+const roomId = urlParams.get('room');
+
+// Verbindung zum Live-Server herstellen
+const client = mqtt.connect('wss://test.mosquitto.org:8081/mqtt');
+
 actionBtn.addEventListener('click', () => {
-    // Prüfen, ob es ein iOS-Gerät ist, das eine explizite Erlaubnis braucht
+    if (!roomId) {
+        alert("Keine Raum-ID gefunden. Bitte scanne den QR-Code vom PC!");
+        return;
+    }
+
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission()
             .then(permissionState => {
                 if (permissionState === 'granted') {
                     startTracking();
-                } else {
-                    alert('Zugriff auf Sensoren wurde verweigert.');
                 }
-            })
-            .catch(console.error);
+            }).catch(console.error);
     } else {
-        // Android und andere Browser brauchen meist keine extra Erlaubnis
         startTracking();
     }
 });
 
 function startTracking() {
-    statusText.innerText = "Sensor aktiv!";
-    subText.innerText = "Bewege dein Handy, um die Wasserwaage zu testen.";
-    actionBtn.innerText = "Verbunden mit PC...";
-    actionBtn.style.background = "#00ff88";
-    actionBtn.style.color = "#121214";
+    statusText.innerText = "Verbunden!";
+    subText.innerText = "Sende Daten live an den PC...";
+    actionBtn.style.display = "none"; // Button ausblenden, da PC die Steuerung übernimmt
 
-    // Das Event für die Ausrichtung des Geräts starten
-    window.addEventListener('deviceorientation', handleOrientation);
-}
+    window.addEventListener('deviceorientation', (event) => {
+        let beta = event.beta;   // Vor/Zurück (-180 bis 180)
+        let gamma = event.gamma; // Links/Rechts (-90 bis 90)
 
-function handleOrientation(event) {
-    // beta: vornüber/rücküber Neigung (-180 bis 180)
-    // gamma: links/rechts Neigung (-90 bis 90)
-    let beta = event.beta; 
-    let gamma = event.gamma;
+        // Werte auf Handy anzeigen
+        angleXDisplay.innerText = `X: ${gamma.toFixed(1)}°`;
+        angleYDisplay.innerText = `Y: ${beta.toFixed(1)}°`;
 
-    // Werte auf eine Nachkommastelle runden für die Anzeige
-    angleXDisplay.innerText = `X: ${gamma.toFixed(1)}°`;
-    angleYDisplay.innerText = `Y: ${beta.toFixed(1)}°`;
+        // Kugel auf Handy bewegen
+        let moveX = Math.max(-100, Math.min(100, gamma * 2));
+        let moveY = Math.max(-100, Math.min(100, beta * 2));
+        bubble.style.transform = `translate(${moveX}px, ${moveY}px)`;
 
-    // Visualisierung auf dem Handy-Bildschirm (Damit wir sehen, ob es klappt)
-    // Wir begrenzen die Bewegung der Kugel, damit sie nicht aus dem Kreis fliegt
-    let moveX = Math.max(-100, Math.min(100, gamma * 3));
-    let moveY = Math.max(-100, Math.min(100, beta * 3));
-
-    // Die Kugel per CSS verschieben
-    bubble.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        // Daten als Textpaket an den PC senden!
+        const payload = JSON.stringify({ x: gamma, y: beta });
+        client.publish(roomId, payload);
+    });
 }
