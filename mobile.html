@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScreenLeveler – Sensor</title>
+    <link rel="stylesheet" href="mobile-style.css">
+</head>
+<body>
+
+    <div class="mobile-container">
+        <!-- Status & Anweisung ganz oben -->
+        <header class="mobile-header">
+            <div id="status-text">Schritt 1: Flach auf den Tisch legen</div>
+            <p id="sub-text">Bewege das Handy nicht...</p>
+        </header>
+
+        <!-- Die visuelle Wasserwaage -->
+        <main class="level-container">
+            <div class="level-outer">
+                <!-- Das Fadenkreuz / Ziel -->
+                <div class="target-cross"></div>
+                <!-- Die "Blase" der Wasserwaage, die sich später per JS bewegt -->
+                <div id="level-bubble" class="bubble"></div>
+            </div>
+            
+            <!-- Live-Gradanzeige -->
+            <div class="angle-display">
+                <span id="angle-x">X: 0.0°</span>
+                <span id="angle-y">Y: 0.0°</span>
+            </div>
+        </main>
+
+        <!-- Der Aktions-Button (z.B. zum Kalibrieren oder Bestätigen) -->
+        <footer class="mobile-footer">
+            <button id="action-btn" class="btn">Tisch-Neigung speichern</button>
+        </footer>
+    </div>
+    <script src="mobile.js"></script>
+</body>
+</html>

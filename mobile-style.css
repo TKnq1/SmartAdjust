@@ -1,0 +1,135 @@
+/* Grundkonfiguration für Mobile (verhindert Scrollen und Zoomen) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+}
+
+body {
+    background-color: #121214;
+    color: #e1e1e6;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mobile-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 30px 20px;
+}
+
+/* Header-Bereich */
+.mobile-header {
+    text-align: center;
+    width: 100%;
+}
+
+#status-text {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 5px;
+}
+
+#sub-text {
+    color: #8f8f98;
+    font-size: 0.95rem;
+}
+
+/* Wasserwaagen-Anzeige (Die Libelle) */
+.level-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+.level-outer {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    border: 4px solid #29292e;
+    border-radius: 50%;
+    background: #1a1a1e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+}
+
+/* Das Fadenkreuz im Hintergrund */
+.target-cross {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+}
+.target-cross::before, .target-cross::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.1);
+}
+/* Horizontale Linie */
+.target-cross::before { top: 19px; left: -100px; width: 240px; height: 2px; }
+/* Vertikale Linie */
+.target-cross::after { left: 19px; top: -100px; width: 2px; height: 240px; }
+
+/* Die bewegliche Blase */
+.bubble {
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    background: radial-gradient(circle at 30% 30%, #00ff88, #00aa58);
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(0, 255, 136, 0.4);
+    /* Standardmäßig exakt in der Mitte */
+    top: calc(50% - 22.5px);
+    left: calc(50% - 22.5px);
+    transition: transform 0.1s ease-out; /* Macht die Bewegung flüssiger */
+}
+
+/* Live-Werte unter der Wasserwaage */
+.angle-display {
+    margin-top: 25px;
+    display: flex;
+    gap: 20px;
+    font-family: monospace;
+    font-size: 1.1rem;
+    color: #8f8f98;
+}
+
+/* Button unten */
+.mobile-footer {
+    width: 100%;
+}
+
+.btn {
+    width: 100%;
+    background: #29292e;
+    color: white;
+    border: none;
+    padding: 16px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid #3a3a42;
+}
+
+.btn:active {
+    background: #00ff88;
+    color: #121214;
+}
