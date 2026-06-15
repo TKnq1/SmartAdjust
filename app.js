@@ -13,51 +13,53 @@ const taskDesc = document.getElementById('current-task-desc');
 let tableCalibration = { x: 0, y: 0 };
 let currentStep = 2;
 
-// 1. Einzigartigen Raum (Session-ID) für dich erstellen
+// 1. Einzigartigen Raum für diese Sitzung erstellen
 const sessionId = "room_" + Math.floor(Math.random() * 1000000);
 
-// 2. Den Link für dein Handy generieren (Nutzt einen Test-Link, Erklärung folgt unten)
+// 2. WICHTIG: Der Link schickt das Handy zur mobile.html
 const mobileUrl = `https://tknq1.github.io/SmartAdjust/mobile.html?room=${sessionId}`;
 
-// 3. QR-Code auf dem PC anzeigen
-qrPlaceholder.innerHTML = ""; // Löscht das "QR" Text-Wort
+// 3. QR-Code generieren
+qrPlaceholder.innerHTML = "";
 new QRCode(qrPlaceholder, {
     text: mobileUrl,
     width: 180,
     height: 180
 });
 
-// 4. Verbindung zum kostenlosen Live-Server herstellen
-const client = mqtt.connect('wss://test.mosquitto.org:8081/mqtt');
+// 4. Verbindung zum Live-Server herstellen
+// Alt:
+// const client = mqtt.connect('wss://test.mosquitto.org:8081/mqtt');
+
+// Neu (Test-Server der Eclipse Foundation – oft deutlich schneller):
+const client = mqtt.connect('wss://mqtt.eclipseprojects.io:443/mqtt');
 
 client.on('connect', () => {
-    console.log('PC ist live und wartet auf Raum: ' + sessionId);
-    // PC lauscht auf Nachrichten aus diesem Raum
+    console.log('PC bereit. Warte auf Raum: ' + sessionId);
     client.subscribe(sessionId);
 });
 
-// 5. Wenn Daten vom Handy ankommen
+// 5. Wenn Daten vom Handy ankommen, schaltet der PC um!
 client.on('message', (topic, message) => {
     const data = JSON.parse(message.toString());
 
-    // Wenn die erste Nachricht kommt, schalten wir den PC-Bildschirm um
-    if (screenStart.style.display !== 'none' && !screenStart.classList.contains('hidden')) {
+    // PC-Bildschirm umschalten (Falls noch nicht geschehen)
+    if (!screenStart.classList.contains('hidden')) {
         screenStart.classList.add('hidden');
         screenLeveler.classList.remove('hidden');
-        appSubtitle.innerText = "Smartphone erfolgreich verbunden!";
+        appSubtitle.innerText = "Smartphone als Sensor aktiv!";
     }
 
-    // Werte vom Handy auslesen
     let currentX = data.x;
     let currentY = data.y;
 
-    // Wenn wir in Schritt 3 (Monitor) sind, ziehen wir die Tischneigung ab!
+    // Wenn wir bei Schritt 3 (Monitor) sind, Tischneigung abziehen
     if (currentStep === 3) {
         currentX = currentX - tableCalibration.x;
         currentY = currentY - tableCalibration.y;
     }
 
-    // Werte auf dem PC anzeigen
+    // Werte auf dem PC aktualisieren
     pcAngleX.innerText = `X: ${currentX.toFixed(1)}°`;
     pcAngleY.innerText = `Y: ${currentY.toFixed(1)}°`;
 
@@ -67,15 +69,14 @@ client.on('message', (topic, message) => {
     pcBubble.style.transform = `translate(${moveX}px, ${moveY}px)`;
 });
 
-// Button-Steuerung für Tischneigung
+// Tischneigung speichern Button auf dem PC
 saveTableBtn.addEventListener('click', () => {
     if (currentStep === 2) {
-        // Aktuelle Werte als Basis (Tisch) speichern
         tableCalibration.x = parseFloat(pcAngleX.innerText.replace('X: ', ''));
         tableCalibration.y = parseFloat(pcAngleY.innerText.replace('Y: ', ''));
         
         taskTitle.innerText = "Schritt 3: Monitor ausrichten";
-        taskDesc.innerText = "Platziere das Handy jetzt oben auf deinem Monitor. Richte ihn aus, bis die Kugel exakt in der Mitte steht.";
+        taskDesc.innerText = "Platziere das Handy jetzt oben auf deinem Monitor. Richte ihn aus, bis die Kugel auf dem PC exakt in der Mitte steht.";
         saveTableBtn.innerText = "Fertig!";
         saveTableBtn.style.background = "#0088ff";
         currentStep = 3;

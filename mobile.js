@@ -1,20 +1,20 @@
 const statusText = document.getElementById('status-text');
 const subText = document.getElementById('sub-text');
-const angleXDisplay = document.getElementById('angle-x');
-const angleYDisplay = document.getElementById('angle-y');
-const bubble = document.getElementById('level-bubble');
 const actionBtn = document.getElementById('action-btn');
+const levelContainer = document.querySelector('.level-container'); // Die Handy-Wasserwaage
 
-// Die Raum-ID aus dem Link auslesen (?room=room_1234)
 const urlParams = new URLSearchParams(window.location.search);
 const roomId = urlParams.get('room');
 
-// Verbindung zum Live-Server herstellen
-const client = mqtt.connect('wss://test.mosquitto.org:8081/mqtt');
+// Alt:
+// const client = mqtt.connect('wss://test.mosquitto.org:8081/mqtt');
+
+// Neu (Test-Server der Eclipse Foundation – oft deutlich schneller):
+const client = mqtt.connect('wss://mqtt.eclipseprojects.io:443/mqtt');
 
 actionBtn.addEventListener('click', () => {
     if (!roomId) {
-        alert("Keine Raum-ID gefunden. Bitte scanne den QR-Code vom PC!");
+        alert("Keine Raum-ID gefunden. Bitte scann den QR-Code vom PC!");
         return;
     }
 
@@ -31,24 +31,21 @@ actionBtn.addEventListener('click', () => {
 });
 
 function startTracking() {
-    statusText.innerText = "Verbunden!";
-    subText.innerText = "Sende Daten live an den PC...";
-    actionBtn.style.display = "none"; // Button ausblenden, da PC die Steuerung übernimmt
+    statusText.innerText = "Sensor gekoppelt!";
+    subText.innerText = "Schau jetzt auf deinen PC-Bildschirm und folge den Anweisungen.";
+    actionBtn.style.display = "none"; 
+    
+    // WICHTIG: Wir blenden die Wasserwaage auf dem Handy AUS, 
+    // damit der User weiß, dass er auf den PC schauen soll!
+    if (levelContainer) {
+        levelContainer.style.display = "none";
+    }
 
     window.addEventListener('deviceorientation', (event) => {
-        let beta = event.beta;   // Vor/Zurück (-180 bis 180)
-        let gamma = event.gamma; // Links/Rechts (-90 bis 90)
+        let beta = event.beta;   
+        let gamma = event.gamma; 
 
-        // Werte auf Handy anzeigen
-        angleXDisplay.innerText = `X: ${gamma.toFixed(1)}°`;
-        angleYDisplay.innerText = `Y: ${beta.toFixed(1)}°`;
-
-        // Kugel auf Handy bewegen
-        let moveX = Math.max(-100, Math.min(100, gamma * 2));
-        let moveY = Math.max(-100, Math.min(100, beta * 2));
-        bubble.style.transform = `translate(${moveX}px, ${moveY}px)`;
-
-        // Daten als Textpaket an den PC senden!
+        // Daten live an den PC senden
         const payload = JSON.stringify({ x: gamma, y: beta });
         client.publish(roomId, payload);
     });
